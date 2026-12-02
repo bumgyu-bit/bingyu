@@ -4,6 +4,7 @@ import {
   OUT_CATS, IN_CATS, MOVE_CAT, classify, normMerchant, parseSms, splitSmsBlock,
   parseStatementRows, txKey, ymd,
 } from './parsers.js';
+import { viewAssets, openBalance, openFixed, latestBalance } from './assets.js';
 
 // ───────── 기본값 ─────────
 const ICON = {
@@ -284,6 +285,10 @@ async function commitPreview() {
   const btn = $('#commitP'); if (btn) { btn.disabled = true; btn.textContent = '넣는 중…'; }
   try {
     await store.putMany(list);
+    if (P.src === 'excel') {
+      const lb = latestBalance(P.items);
+      if (lb) await store.putSettings({ balances: { ...(S.settings.balances || {}), [P.account]: lb } });
+    }
     S.preview = null;
     const months = [...new Set(list.map((x) => x.data.date.slice(0, 7)))].sort();
     if (months.length) S.month = months[months.length - 1];
@@ -449,14 +454,24 @@ async function handleInbox(docs) {
   }
 }
 
+// ───────── 재산 탭에서 쓰는 창 ─────────
+function openPanel(html, bindFn) {
+  F = null;
+  $('#sheet').innerHTML = html;
+  $('#dim').hidden = false;
+  requestAnimationFrame(() => { $('#dim').classList.add('show'); $('#sheet').classList.add('show'); });
+  bindFn($('#sheet'));
+}
+const ctx = () => ({ S, ACC, MEMBERS, store, won, esc, memberClass, toast, ymd, openPanel, closePanel: closeSheet });
+
 // ───────── 그리기 ─────────
 function render() {
   $('#monthLabel').textContent = ymLabel(S.month);
   document.querySelectorAll('nav.tabs [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === S.tab));
   const showMonth = S.tab === 'list' || S.tab === 'stats';
   $('#prevM').style.visibility = $('#nextM').style.visibility = showMonth ? 'visible' : 'hidden';
-  if (!showMonth) $('#monthLabel').textContent = { import: '가져오기', settings: '설정' }[S.tab];
-  const v = { list: viewList, stats: viewStats, import: viewImport, settings: viewSettings }[S.tab]();
+  if (!showMonth) $('#monthLabel').textContent = { import: '가져오기', settings: '설정', assets: '재산' }[S.tab];
+  const v = { list: viewList, stats: viewStats, import: viewImport, settings: viewSettings, assets: () => viewAssets(ctx()) }[S.tab]();
   $('#view').innerHTML = v;
 }
 
@@ -465,6 +480,7 @@ function bind() {
   $('#nextM').onclick = () => { S.month = ymAdd(S.month, 1); render(); };
   document.querySelectorAll('nav.tabs [data-tab]').forEach((b) => (b.onclick = () => { S.tab = b.dataset.tab; render(); window.scrollTo(0, 0); }));
   $('#addBtn').onclick = () => openSheet();
+  $('#whoLabel').onclick = () => { S.tab = 'settings'; render(); window.scrollTo(0, 0); };
   $('#dim').onclick = closeSheet;
 
   // 화면 안 클릭
@@ -473,6 +489,14 @@ function bind() {
     if (sc) { S.scope = sc.dataset.scope; return render(); }
     const row = e.target.closest('.row[data-id]');
     if (row) return openSheet(S.txs.find((t) => t.id === row.dataset.id));
+    const ab = e.target.closest('[data-bal]');
+    if (ab) return openBalance(ctx(), ab.dataset.bal);
+    const fx = e.target.closest('[data-fix]');
+    if (fx) return openFixed(ctx(), +fx.dataset.fix);
+    const af = e.target.closest('[data-addfix]');
+    if (af) return openFixed(ctx(), null, af.dataset.addfix);
+    const sg = e.target.closest('[data-sug]');
+    if (sg) { const x = S.suggest[+sg.dataset.sug]; return openFixed(ctx(), null, { ...x, loan: /대출/.test(x.name) ? 0 : null }); }
     const id = e.target.closest('button')?.id;
     if (id === 'pickFile') $('#fileIn').click();
     if (id === 'smsGo') {
