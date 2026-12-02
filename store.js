@@ -1,5 +1,5 @@
 // 저장소: 파이어베이스(같이 쓰기) 또는 이 기기(미리보기)
-import { CONFIG } from './config.js';
+import { CONFIG } from './config.js?v=8';
 
 const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
 
