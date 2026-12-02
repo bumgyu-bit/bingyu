@@ -39,7 +39,8 @@ export function viewAssets(c) {
   const { S, ACC, won, esc, memberClass } = c;
   const bal = S.settings.balances || {};
   const fixed = S.settings.fixed || [];
-  const loans = fixed.filter((f) => f.loan);
+  const isLoan = (f) => f.loan != null && f.loan !== false;
+  const loans = fixed.filter(isLoan);
   const owners = ['공동', ...c.MEMBERS.map((m) => m.name)];
   const assetSum = ACC.reduce((a, x) => a + (bal[x.name]?.amount || 0), 0);
   const debt = loans.reduce((a, f) => a + (+f.loan || 0), 0);
@@ -79,7 +80,7 @@ export function viewAssets(c) {
   html += `<button class="row" data-addfix="loan"><span class="ico">＋</span><span class="t"><b style="color:var(--key)">대출 추가</b></span></button></div>`;
 
   // 고정지출
-  const reg = fixed.filter((f) => !f.loan);
+  const reg = fixed.filter((f) => !isLoan(f));
   const regSum = fixed.reduce((a, f) => a + (+f.amount || 0), 0);
   const paidSum = fixed.reduce((a, f) => a + (paidThisMonth(f, S.txs, ym) ? +f.amount || 0 : 0), 0);
   html += `<div class="sec">매달 나가는 돈</div>
@@ -109,7 +110,7 @@ function fixedRow(c, f, i, ym, d0, isLoan) {
     : left > 0 ? `D-${left}` : left === 0 ? '<b>오늘</b>' : '<span style="color:var(--accent)">아직 안 보임</span>';
   return `<button class="row" data-fix="${i}">
     <span class="ico">${isLoan ? '🏛' : '📅'}</span>
-    <span class="t"><b>${esc(f.name)}</b><small>매달 ${+f.day}일 · ${won(f.amount)}원${isLoan ? ` · 남은 돈 ${won(f.loan)}원` : ''}</small></span>
+    <span class="t"><b>${esc(f.name)}</b><small>매달 ${+f.day}일 · ${won(f.amount)}원${isLoan ? ` · 남은 돈 ${f.loan ? won(f.loan) + '원' : '미입력'}` : ''}</small></span>
     <span class="a" style="font-size:13px;font-weight:600">${status}</span></button>`;
 }
 
