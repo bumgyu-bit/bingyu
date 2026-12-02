@@ -1,10 +1,10 @@
-import { CONFIG } from './config.js';
-import { store, isDemo, hashId } from './store.js';
+import { CONFIG } from './config.js?v=8';
+import { store, isDemo, hashId } from './store.js?v=8';
 import {
   OUT_CATS, IN_CATS, MOVE_CAT, classify, normMerchant, parseSms, splitSmsBlock,
   parseStatementRows, txKey, ymd,
-} from './parsers.js';
-import { viewAssets, openBalance, openFixed, openOther, latestBalance } from './assets.js';
+} from './parsers.js?v=8';
+import { viewAssets, openBalance, openFixed, openOther, latestBalance } from './assets.js?v=8';
 
 // ───────── 기본값 ─────────
 const ICON = {
