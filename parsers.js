@@ -208,8 +208,9 @@ export function parseStatementRows(rows) {
     const kind = row.findIndex((c) => c && H.kind.test(c));
     const cancel = row.findIndex((c) => /취소/.test(c) && !/금액/.test(c));
     const signed = inC < 0 && outC >= 0 && H.signed.test(row[outC]);
+    const bal = row.findIndex((c) => /잔액|잔고/.test(c) && !/거래전|이전/.test(c));
     hi = r;
-    cols = { date, in: inC, out: outC, descs, kind, cancel, signed };
+    cols = { date, in: inC, out: outC, descs, kind, cancel, signed, bal };
     break;
   }
   if (hi < 0) return { items: [], error: '거래일·금액 칸을 찾지 못했어요. 은행 앱에서 받은 원본 엑셀인지 확인해 주세요.' };
@@ -250,7 +251,9 @@ export function parseStatementRows(rows) {
     }
     const tm = String(row[cols.date] ?? '').match(/(\d{1,2}):(\d{2})/);
     const time = tm ? `${pad(+tm[1])}:${tm[2]}` : '';
-    items.push({ date, time, type, amount, memo: memo.slice(0, 40) || (type === 'in' ? '입금' : '출금') });
+    const it = { date, time, type, amount, memo: memo.slice(0, 40) || (type === 'in' ? '입금' : '출금') };
+    if (cols.bal >= 0 && String(row[cols.bal] ?? '').trim() !== '') it.balance = toNum(row[cols.bal]);
+    items.push(it);
   }
   return { items, error: items.length ? null : '읽을 수 있는 거래가 없었어요.' };
 }
