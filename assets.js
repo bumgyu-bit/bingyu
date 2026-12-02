@@ -1,6 +1,6 @@
 // 재산 현황 · 대출 · 고정지출
 // 잔액·대출·고정지출은 모두 파이어베이스 settings 문서에 저장돼요 (깃허브에는 안 올라감)
-import { normMerchant } from './parsers.js';
+import { normMerchant } from './parsers.js?v=8';
 
 const DAY = 864e5;
 const today = () => new Date(new Date().toDateString());
