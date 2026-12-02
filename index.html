@@ -161,6 +161,10 @@
   .toast { position: fixed; left: 50%; bottom: calc(96px + var(--safe-b)); transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff;
            padding: 11px 16px; border-radius: 12px; font-size: 14px; opacity: 0; transition: .25s; z-index: 20; white-space: nowrap; pointer-events: none; }
   .toast.show { opacity: 1; transform: translateX(-50%); }
+  /* 아이폰에서 입력칸을 누를 때 화면이 확대되지 않게 (16px 미만이면 사파리가 확대함) */
+  html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+  input, select, textarea, .field, .prow select, .setrow input { font-size: 16px !important; }
+  .amt input { font-size: 28px !important; }
 </style>
 </head>
 <body>
