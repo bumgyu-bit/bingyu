@@ -12,6 +12,12 @@ export function hashId(s) {
   return 'x' + (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36);
 }
 
+// 이메일은 깃허브에 그대로 올리지 않고 해시로만 비교해요
+export async function sha256(t) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+
 export const isDemo = !CONFIG.firebase.apiKey;
 
 // ───────── 미리보기(이 기기) ─────────
@@ -61,9 +67,11 @@ function firebaseStore() {
     async start(onUser) {
       await ready;
       A.getRedirectResult(auth).catch(() => {});
-      A.onAuthStateChanged(auth, (u) => {
+      A.onAuthStateChanged(auth, async (u) => {
         if (!u) return onUser(null);
-        const m = CONFIG.members.find((x) => x.email && x.email.toLowerCase() === (u.email || '').toLowerCase());
+        const em = (u.email || '').toLowerCase();
+        const h = await sha256(em);
+        const m = CONFIG.members.find((x) => (x.emailHash && x.emailHash === h) || (x.email && x.email.toLowerCase() === em));
         onUser({ email: u.email, name: m ? m.name : null });
       });
     },
