@@ -18,7 +18,7 @@ export const CONFIG = {
   // match: 은행 내역에 이 글자가 있으면 그 사람 돈으로 봐요
   members: [
     { name: '범규', emailHash: 'f7ebd092b469d052603b5de928f2162976c628e704efc91a1b4f89b59139d94a', match: ['최범규', '범규'] },
-    { name: '정빈', emailHash: '', match: ['안정빈', '정빈'] },
+    { name: '정빈', emailHash: '2cfdcfe870dd09fbfff9603ec651d808a64fa0825c36d090fa9b6137e733effd', match: ['안정빈', '정빈'] },
   ],
 
   // 통장 목록. owner: '공동' 또는 사람 이름.
