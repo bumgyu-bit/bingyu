@@ -4,7 +4,7 @@ import {
   OUT_CATS, IN_CATS, MOVE_CAT, classify, normMerchant, parseSms, splitSmsBlock,
   parseStatementRows, txKey, ymd,
 } from './parsers.js';
-import { viewAssets, openBalance, openFixed, latestBalance } from './assets.js';
+import { viewAssets, openBalance, openFixed, openOther, latestBalance } from './assets.js';
 
 // ───────── 기본값 ─────────
 const ICON = {
@@ -489,6 +489,8 @@ function bind() {
     if (sc) { S.scope = sc.dataset.scope; return render(); }
     const row = e.target.closest('.row[data-id]');
     if (row) return openSheet(S.txs.find((t) => t.id === row.dataset.id));
+    const ot = e.target.closest('[data-other]');
+    if (ot) return openOther(ctx(), ot.dataset.other === 'new' ? null : +ot.dataset.other);
     const ab = e.target.closest('[data-bal]');
     if (ab) return openBalance(ctx(), ab.dataset.bal);
     const fx = e.target.closest('[data-fix]');
