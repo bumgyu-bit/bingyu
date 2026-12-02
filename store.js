@@ -79,6 +79,10 @@ function firebaseStore() {
       await ready;
       const p = new A.GoogleAuthProvider();
       p.setCustomParameters({ prompt: 'select_account' });
+      // Claude 앱 안의 브라우저 등 팝업이 안 뜨는 곳에서는 페이지 이동 방식으로 로그인
+      if (/Claude\/|Electron|; wv\)/.test(navigator.userAgent) || matchMedia('(display-mode: standalone)').matches) {
+        return A.signInWithRedirect(auth, p);
+      }
       try { await A.signInWithPopup(auth, p); }
       catch (e) {
         if (/popup|cancelled|operation-not-supported/i.test(e.code || '')) await A.signInWithRedirect(auth, p);
